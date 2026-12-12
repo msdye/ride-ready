@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ride Ready</title>
+<link rel="icon" href="gear.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="v"><div class="band"><div class="top"><h1>Ride Ready</h1></div><p class="m">Loading…</p></div></main>
+<nav id="nav" hidden>
+  <button data-a="tab" data-id="garage">Garage</button>
+  <button data-a="tab" data-id="rides">Rides</button>
+  <button data-a="tab" data-id="setup">Setup</button>
+</nav>
+<div id="modal" hidden></div>
+<div id="toast" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
