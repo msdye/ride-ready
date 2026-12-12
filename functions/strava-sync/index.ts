@@ -14,7 +14,7 @@ const json = (body: unknown, status = 200) =>
 const API = Deno.env.get("STRAVA_API_BASE") ?? "https://www.strava.com/api/v3";
 const RIDE_TYPES = new Set(["Ride", "MountainBikeRide", "GravelRide", "EBikeRide", "EMountainBikeRide", "VirtualRide"]);
 const MAX_PAGES = 5;          // 5 x 100 rides per sync call keeps well inside Strava's rate limits
-const FIRST_SYNC_DAYS = 365;  // how far back the first sync looks
+const FIRST_SYNC_DAYS = 730;  // how far back the first sync looks (2 years)
 
 const MI = 1609.344, FT = 3.28084;
 const round1 = (x: number) => Math.round(x * 10) / 10;  // 0.1 degree, about 7 miles
@@ -44,7 +44,7 @@ async function token(admin: SupabaseClient, acct: any): Promise<string> {
 async function strava(path: string, tok: string) {
   const res = await fetch(`${API}${path}`, { headers: { Authorization: `Bearer ${tok}` } });
   if (res.status === 429) throw new Error("Strava's rate limit was reached. Try again in 15 minutes.");
-  if (!res.ok) throw new Error(`Strava answered ${res.status} for ${path.split("?")[0]}`);
+  if (!res.ok) { const body = (await res.text()).slice(0, 300); console.error("Strava error", res.status, path.split("?")[0], body); throw new Error(`Strava answered ${res.status} for ${path.split("?")[0]}: ${body}`); }
   return res.json();
 }
 
@@ -156,6 +156,7 @@ Deno.serve(async (req) => {
     await admin.from("strava_accounts").update({ last_synced_at: new Date().toISOString() }).eq("user_id", user.id);
     return json({ bikes: (bikes ?? []).length, added, unassigned, more });
   } catch (e) {
+    console.error("sync failed", (e as Error).message);
     return json({ error: (e as Error).message }, 502);
   }
 });
